@@ -1,33 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { inr, inrShort, Reveal, SplitText } from "./motion";
+import { estimate, inr, inrShort, whatsapp, type PropertyType } from "@/lib/solar";
 
-type PType = "Home" | "Commercial" | "Industrial";
-const COST_PER_KW: Record<PType, number> = { Home: 50000, Commercial: 45000, Industrial: 40000 };
+const TYPES: PropertyType[] = ["Home", "Commercial", "Industrial"];
+const MAX: Record<PropertyType, number> = { Home: 50000, Commercial: 500000, Industrial: 2000000 };
 
-// Approximate model: ~₹1,300 of monthly bill per kW; ~78% of bill offset.
-export function estimate(bill: number, type: PType, roof?: number) {
-  let kw = Math.max(1, Math.round(bill / 1300));
-  if (roof && roof > 0) kw = Math.max(1, Math.min(kw, Math.floor(roof / 100)));
-  const annualCost = bill * 12;
-  const cost = kw * COST_PER_KW[type];
-  const annualSavings = Math.min(annualCost, kw * 1300 * 12 * 0.78);
-  const payback = cost / annualSavings;
-  const lifetime = annualSavings * 25 * 0.8;
-  return { kw, annualCost, cost, annualSavings, payback, lifetime };
-}
-
-function useTween(value: number, ms = 700) {
+function useTween(value: number, ms = 600) {
   const [v, setV] = useState(value);
   const from = useRef(value);
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      from.current = value;
+      setV(value);
+      return;
+    }
     const start = performance.now();
     const a = from.current;
     let raf = 0;
     const tick = (t: number) => {
-      const p = Math.min(1, (t - start) / ms);
-      const n = a + (value - a) * (1 - Math.pow(1 - p, 3));
-      setV(n);
-      from.current = n;
+      const p = Math.min(1, Math.max(0, (t - start) / ms));
+      from.current = a + (value - a) * (1 - (1 - p) ** 3);
+      setV(from.current);
       if (p < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -36,89 +28,158 @@ function useTween(value: number, ms = 700) {
   return v;
 }
 
+/* The roof fills with the number of panels the bill calls for */
+function Roof({ panels }: { panels: number }) {
+  const each = Math.max(1, Math.ceil(panels / 60));
+  const tiles = Math.max(1, Math.round(panels / each));
+  const cols = tiles <= 6 ? 3 : tiles <= 12 ? 4 : tiles <= 24 ? 6 : tiles <= 40 ? 8 : 10;
+  return (
+    <figure>
+      <div className="roof" role="img" aria-label={`Roof with ${panels} solar panels`}>
+        <div className="roof-grid" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
+          {Array.from({ length: tiles }, (_, i) => (
+            <i key={i} style={{ animationDelay: `${Math.min(i, 40) * 12}ms` }} />
+          ))}
+        </div>
+      </div>
+      <figcaption className="mt-3 text-sm">
+        {each > 1 ? `Each tile stands for ${each} panels.` : "Each tile is one 540 W panel."}
+      </figcaption>
+    </figure>
+  );
+}
+
 export function Calculator() {
   const [bill, setBill] = useState(8000);
-  const [type, setType] = useState<PType>("Home");
+  const [type, setType] = useState<PropertyType>("Home");
   const [roof, setRoof] = useState("");
   const [city, setCity] = useState("");
   const r = useMemo(() => estimate(bill, type, Number(roof) || undefined), [bill, type, roof]);
   const savings = useTween(r.annualSavings);
-  const payback = useTween(r.payback);
   const life = useTween(r.lifetime);
-  const kw = useTween(r.kw);
-  const cost = useTween(r.cost);
+  const message = `Hi, I'd like a solar quote.\nProperty: ${type}${city.trim() ? `\nCity: ${city.trim()}` : ""}\nMonthly bill: ${inr(bill)}${roof ? `\nRoof area: ${roof} sq ft` : ""}\nEstimated system: ${r.kw} kW`;
+  const pick = (t: PropertyType) => {
+    setType(t);
+    setBill((b) => Math.min(b, MAX[t]));
+  };
 
   return (
-    <section id="calculator" className="relative bg-ink py-24 text-ink-foreground md:py-36">
-      <div className="mx-auto max-w-7xl px-6">
-        <p className="eyebrow text-sun">Savings calculator</p>
-        <h2 className="mt-4 max-w-4xl font-display text-5xl font-black leading-[0.9] md:text-8xl">
-          <SplitText text="Calculate Your Solar Savings." />
+    <section id="calculator" className="bg-white py-24 md:py-36">
+      <div className="shell">
+        <h2 className="wide text-[clamp(2.3rem,6vw,6.4rem)]">
+          <span>What does your</span>
+          <span>bill turn into?</span>
         </h2>
-
-        <div className="mt-16 grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <Reveal className="space-y-10">
+        <div className="mt-14 grid gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
+          <div className="space-y-9">
+            <fieldset>
+              <legend className="mb-3 font-semibold">Where will it go?</legend>
+              <div className="segmented">
+                {TYPES.map((t) => (
+                  <button key={t} type="button" aria-pressed={type === t} onClick={() => pick(t)}>
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
             <div>
-              <label htmlFor="bill" className="eyebrow text-ink-foreground/60">Monthly electricity bill</label>
-              <div className="mt-3 flex items-baseline gap-2 border-b border-ink-foreground/20 pb-3">
-                <span className="font-display text-4xl font-bold text-sun">₹</span>
+              <label htmlFor="bill" className="font-semibold">
+                Your monthly electricity bill
+              </label>
+              <div className="mt-1 flex items-baseline text-[clamp(3rem,6.5vw,5rem)] font-semibold tracking-[-.04em]">
+                <span>₹</span>
                 <input
                   id="bill"
                   inputMode="numeric"
                   value={bill.toLocaleString("en-IN")}
-                  onChange={(e) => setBill(Math.min(5000000, Number(e.target.value.replace(/\D/g, "")) || 0))}
-                  className="w-full bg-transparent font-display text-5xl font-black outline-none"
+                  onChange={(e) =>
+                    setBill(Math.min(5000000, Number(e.target.value.replace(/\D/g, "")) || 0))
+                  }
+                  className="bill-input"
                 />
               </div>
-              <input type="range" min={1000} max={type === "Home" ? 50000 : 500000} step={500} value={bill} onChange={(e) => setBill(Number(e.target.value))} className="mt-5 w-full accent-[var(--sun)]" aria-label="Bill slider" />
-            </div>
-            <div>
-              <p className="eyebrow text-ink-foreground/60">Property type</p>
-              <div className="mt-3 grid grid-cols-3 gap-2">
-                {(["Home", "Commercial", "Industrial"] as PType[]).map((t) => (
-                  <button key={t} onClick={() => setType(t)} className={`min-h-12 rounded-md border text-sm font-bold transition ${type === t ? "border-sun bg-sun text-ink" : "border-ink-foreground/20 hover:border-ink-foreground/60"}`}>{t}</button>
-                ))}
-              </div>
+              <input
+                type="range"
+                min={1000}
+                max={MAX[type]}
+                step={500}
+                value={bill}
+                onChange={(e) => setBill(Number(e.target.value))}
+                className="sun-range"
+                aria-label="Monthly bill slider"
+                aria-valuetext={inr(bill)}
+                style={
+                  {
+                    "--fill": `${Math.min(100, Math.max(0, ((bill - 1000) / (MAX[type] - 1000)) * 100))}%`,
+                  } as React.CSSProperties
+                }
+              />
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <label className="block">
-                <span className="eyebrow text-ink-foreground/60">Roof area (sq ft)</span>
-                <input value={roof} onChange={(e) => setRoof(e.target.value.replace(/\D/g, ""))} placeholder="Optional" inputMode="numeric" className="mt-3 min-h-12 w-full rounded-md border border-ink-foreground/20 bg-transparent px-4 outline-none focus:border-sun" />
+              <label className="field">
+                <span>Roof area, sq ft</span>
+                <input
+                  value={roof}
+                  onChange={(e) => setRoof(e.target.value.replace(/\D/g, "").slice(0, 7))}
+                  placeholder="Optional"
+                  inputMode="numeric"
+                />
               </label>
-              <label className="block">
-                <span className="eyebrow text-ink-foreground/60">City</span>
-                <input value={city} onChange={(e) => setCity(e.target.value)} placeholder="Optional" className="mt-3 min-h-12 w-full rounded-md border border-ink-foreground/20 bg-transparent px-4 outline-none focus:border-sun" />
+              <label className="field">
+                <span>City</span>
+                <input
+                  value={city}
+                  onChange={(e) => setCity(e.target.value.slice(0, 60))}
+                  placeholder="Optional"
+                  autoComplete="address-level2"
+                />
               </label>
             </div>
-            <div className="grid grid-cols-2 gap-6 border-t border-ink-foreground/15 pt-6 text-sm">
-              <div><p className="text-ink-foreground/50">Current annual cost</p><p className="mt-1 font-display text-2xl font-bold">{inr(r.annualCost)}</p></div>
-              <div><p className="text-ink-foreground/50">Recommended system</p><p className="mt-1 font-display text-2xl font-bold">{Math.round(kw)} kW</p></div>
-              <div className="col-span-2"><p className="text-ink-foreground/50">Approx. investment</p><p className="mt-1 font-display text-2xl font-bold">{inr(cost)}</p></div>
-            </div>
-          </Reveal>
+            <Roof panels={r.panels} />
+          </div>
 
-          <Reveal delay={150} className="flex flex-col">
-            <div className="grid flex-1 gap-px overflow-hidden rounded-md bg-ink-foreground/15 sm:grid-cols-2">
-              <div className="bg-ink p-8 sm:col-span-2 md:p-12">
-                <p className="font-display text-[clamp(3.5rem,9vw,8rem)] font-black leading-none text-sun">{inr(savings)}</p>
-                <p className="eyebrow mt-4 text-ink-foreground/60">Annual savings</p>
-              </div>
-              <div className="bg-ink p-8 md:p-10">
-                <p className="font-display text-6xl font-black leading-none">{payback.toFixed(1)}<span className="text-2xl"> yrs</span></p>
-                <p className="eyebrow mt-4 text-ink-foreground/60">Estimated payback</p>
-              </div>
-              <div className="bg-ink p-8 md:p-10">
-                <p className="font-display text-6xl font-black leading-none text-volt">{inrShort(life)}+</p>
-                <p className="eyebrow mt-4 text-ink-foreground/60">25-year savings</p>
-              </div>
-            </div>
-            <a href="#contact" className="mt-6 flex min-h-14 items-center justify-center rounded-md bg-sun font-bold text-ink transition hover:-translate-y-0.5">
-              Get My Exact Solar Quote{city ? ` for ${city}` : ""} →
-            </a>
-            <p className="mt-4 text-xs leading-relaxed text-ink-foreground/50">
-              These numbers are approximate estimates. Actual savings depend on your electricity tariff, system size, sunlight, location and installation conditions.
+          <div className="result">
+            <p className="text-lg font-medium">You could save every year</p>
+            <p className="wide mt-2 text-[clamp(2.9rem,7.2vw,6.8rem)]">
+              <span>{savings >= 1e7 ? inrShort(savings) : inr(savings)}</span>
             </p>
-          </Reveal>
+            <dl>
+              <div>
+                <dt>Bill you pay now</dt>
+                <dd>{inr(r.annualCost)} a year</dd>
+              </div>
+              <div>
+                <dt>System size</dt>
+                <dd>
+                  {r.kw.toLocaleString("en-IN")} kW, {r.panels.toLocaleString("en-IN")} panels
+                </dd>
+              </div>
+              <div>
+                <dt>Approximate cost</dt>
+                <dd>{inr(r.cost)}</dd>
+              </div>
+              <div>
+                <dt>Pays for itself in</dt>
+                <dd>{r.payback ? `${r.payback.toFixed(1)} years` : "Enter your bill"}</dd>
+              </div>
+              <div>
+                <dt>Saved over 25 years</dt>
+                <dd>{inrShort(life)}</dd>
+              </div>
+            </dl>
+            <a
+              href={whatsapp(message)}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-ink mt-8 w-full"
+            >
+              Send this estimate on WhatsApp
+            </a>
+            <p className="mt-5 text-sm leading-relaxed">
+              Approximate figures, before any subsidy. Your tariff, roof, shade and city change the
+              result, so we confirm it with a site visit.
+            </p>
+          </div>
         </div>
       </div>
     </section>

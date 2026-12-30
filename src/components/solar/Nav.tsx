@@ -1,48 +1,84 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const links = [
-  ["Residential", "#solutions"],
-  ["Commercial", "#solutions"],
-  ["Industrial", "#solutions"],
-  ["Projects", "#projects"],
-  ["About", "#why-us"],
-  ["Contact", "#contact"],
-];
+  ["A solar day", "#day"],
+  ["Savings", "#calculator"],
+  ["Where we install", "#solutions"],
+  ["Process", "#process"],
+  ["Questions", "#faq"],
+] as const;
 
 export function Nav() {
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 40);
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
-  }, []);
+    if (!open) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        button.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [open]);
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled ? "border-b border-border/60 bg-paper/75 backdrop-blur-xl" : "bg-transparent"}`}>
-      <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 md:h-20">
-        <a href="#" className="flex items-center gap-2 font-display text-lg font-black tracking-tight text-ink">
-          <img src="/favicon.png" alt="Suryavan Solar logo" className="h-8 w-8 rounded-lg object-cover shrink-0" />
-          SURYAVAN
+    <header className="nav">
+      <nav aria-label="Main">
+        <a
+          href="#top"
+          className="flex items-center gap-2.5 font-bold"
+          onClick={() => setOpen(false)}
+        >
+          <img
+            src="/favicon.png"
+            alt=""
+            width={32}
+            height={32}
+            className="h-8 w-8 rounded-[10px]"
+          />
+          <span className="text-lg tracking-tight">Suryavan Solar</span>
         </a>
-        <ul className="hidden items-center gap-8 lg:flex">
+        <ul className="hidden items-center gap-7 lg:flex">
           {links.map(([l, h]) => (
-            <li key={l}><a href={h} className="text-sm font-semibold text-ink/70 transition hover:text-ink">{l}</a></li>
+            <li key={h}>
+              <a href={h} className="nav-link">
+                {l}
+              </a>
+            </li>
           ))}
         </ul>
-        <div className="flex items-center gap-3">
-          <a href="#calculator" className="hidden min-h-11 items-center rounded-md bg-ink px-5 text-sm font-bold text-ink-foreground transition hover:bg-primary sm:inline-flex">Get Solar Quote</a>
-          <button aria-label="Menu" onClick={() => setOpen(!open)} className="grid h-11 w-11 place-items-center lg:hidden">
-            <span className="block h-0.5 w-6 bg-ink shadow-[0_6px_0_var(--ink)]" />
+        <div className="flex items-center gap-1.5">
+          <a href="#contact" className="btn btn-sun btn-small hidden sm:inline-flex">
+            Book a site visit
+          </a>
+          <button
+            ref={button}
+            type="button"
+            aria-expanded={open}
+            aria-controls="menu"
+            onClick={() => setOpen(!open)}
+            className="nav-toggle lg:hidden"
+          >
+            {open ? "Close" : "Menu"}
           </button>
         </div>
       </nav>
       {open && (
-        <div className="border-t border-border bg-paper px-6 py-4 lg:hidden">
+        <div id="menu" className="px-3 pb-4 pt-2 lg:hidden">
           {links.map(([l, h]) => (
-            <a key={l} href={h} onClick={() => setOpen(false)} className="block py-3 font-display text-2xl font-bold text-ink">{l}</a>
+            <a
+              key={h}
+              href={h}
+              onClick={() => setOpen(false)}
+              className="block py-2.5 text-2xl font-semibold"
+            >
+              {l}
+            </a>
           ))}
-          <a href="#calculator" onClick={() => setOpen(false)} className="mt-3 flex min-h-12 items-center justify-center rounded-md bg-ink font-bold text-ink-foreground">Get Solar Quote</a>
+          <a href="#contact" onClick={() => setOpen(false)} className="btn btn-sun mt-3 w-full">
+            Book a site visit
+          </a>
         </div>
       )}
     </header>
