@@ -382,16 +382,50 @@
     outline-offset: 4px;
   }
 
-  /* Calculator */
+  /* Calculator: the whole tool fits one screen, sized by height as well as width */
+  .calc {
+    background: #fff;
+    scroll-margin-top: -4.5rem;
+    min-height: 100svh;
+    display: grid;
+    align-items: center;
+    padding: 5.25rem 0 1.25rem;
+  }
+  .calc h2 {
+    font-size: clamp(1.9rem, min(4vw, 6.4svh), 4rem);
+  }
+  .calc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    gap: 1rem;
+    margin-top: clamp(0.9rem, 2.6svh, 2rem);
+    height: clamp(29rem, calc(100svh - 12.5rem), 42rem);
+  }
+  .calc-in,
+  .calc-out {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: clamp(0.6rem, 1.7svh, 1.3rem);
+    min-height: 0;
+    border-radius: 1.75rem;
+    padding: clamp(1.1rem, 3svh, 2.25rem) clamp(1.25rem, 2.4vw, 2.5rem);
+  }
+  .calc-in {
+    background: #e3f1ff;
+  }
+  .calc-out {
+    background: var(--sun);
+  }
   .segmented {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     border-radius: 999px;
-    background: #e3f1ff;
-    padding: 0.3rem;
+    background: #fff;
+    padding: 0.25rem;
   }
   .segmented button {
-    min-height: 2.9rem;
+    min-height: 2.75rem;
     border-radius: 999px;
     font-weight: 600;
     font-size: 0.97rem;
@@ -400,76 +434,94 @@
     background: var(--ink);
     color: #fff;
   }
-  .bill-input {
+  .bill {
+    display: flex;
+    align-items: baseline;
+    gap: 0.06em;
+    font-size: clamp(2.3rem, min(4.4vw, 7.4svh), 4.4rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+  .bill input {
     width: 100%;
     min-width: 0;
     background: none;
     outline: none;
   }
-  .bill-input:focus-visible {
+  .bill input:focus-visible {
     box-shadow: 0 3px 0 #1f6fd6;
   }
   .sun-range {
     appearance: none;
+    display: block;
     width: 100%;
-    height: 3rem;
-    background: linear-gradient(90deg, #ffc531 var(--fill), #d6e6f8 var(--fill)) center / 100%
-      0.6rem no-repeat;
-    border-radius: 1rem;
+    height: 2.75rem;
+    background: linear-gradient(90deg, #ffc531 var(--fill), #b9d3f0 var(--fill)) center / 100%
+      0.55rem no-repeat;
     touch-action: pan-y;
   }
   .sun-range::-webkit-slider-thumb {
     appearance: none;
-    width: 2.4rem;
-    height: 2.4rem;
+    width: 2.1rem;
+    height: 2.1rem;
     border-radius: 50%;
     background: #fff3c9;
-    border: 0.4rem solid #ffc531;
-    box-shadow: 0 0.2rem 0.8rem rgb(200 140 0 / 0.4);
+    border: 0.38rem solid #ffc531;
+    box-shadow: 0 0.15rem 0.7rem rgb(200 140 0 / 0.45);
     cursor: grab;
   }
   .sun-range::-moz-range-thumb {
-    width: 1.7rem;
-    height: 1.7rem;
+    width: 1.5rem;
+    height: 1.5rem;
     border-radius: 50%;
     background: #fff3c9;
-    border: 0.4rem solid #ffc531;
+    border: 0.38rem solid #ffc531;
     cursor: grab;
   }
   .field span {
     display: block;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.35rem;
     font-weight: 600;
+    font-size: 0.95rem;
   }
   .field input {
     width: 100%;
-    min-height: 3.25rem;
+    min-height: 2.75rem;
     border: 1.5px solid #9db4d3;
-    border-radius: 0.875rem;
-    padding-inline: 1rem;
+    border-radius: 0.75rem;
+    background: #fff;
+    padding-inline: 0.9rem;
     font-size: 1rem;
   }
   .field input::placeholder {
     color: #5d6b8f;
   }
   .roof {
-    border-radius: 1.25rem;
-    background: #c9d3e0;
-    padding: 1rem;
-    min-height: 11rem;
-    display: grid;
-    align-items: center;
+    flex: 1 1 5.5rem;
+    min-height: 5.5rem;
+    max-height: 13rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
   }
-  .roof-grid {
+  .roof > div {
+    flex: 1;
+    min-height: 0;
     display: grid;
-    gap: 0.3rem;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 3px;
   }
   .roof i {
-    aspect-ratio: 1.9;
-    border-radius: 2px;
-    border: 1px solid #eef3fa;
-    background: linear-gradient(115deg, #2b4490, #111f55 45%, #0d1a47 55%, #26418c);
-    background-clip: padding-box;
+    border-radius: 3px;
+    border: 1px solid #f4f8fd;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 calc(25% - 1px),
+        rgb(190 210 250 / 0.35) calc(25% - 1px) 25%
+      ),
+      linear-gradient(115deg, #2b4490, #111f55 45%, #0d1a47 55%, #26418c);
     animation: lay 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   }
   @keyframes lay {
@@ -478,25 +530,45 @@
       transform: scale(0.6);
     }
   }
-  .result {
-    align-self: start;
-    border-radius: 2rem;
-    background: var(--sun);
-    padding: clamp(1.5rem, 3.5vw, 3.25rem);
+  .roof figcaption {
+    font-size: 0.95rem;
+    font-weight: 600;
   }
-  .result dl {
-    margin-top: 2rem;
+  .calc-big {
+    margin-top: 0.5rem;
+    font-size: clamp(2.6rem, min(6.1vw, 11svh), 6rem);
+    letter-spacing: -0.035em;
   }
-  .result dl div {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.1rem 1rem;
-    padding-block: 0.8rem;
-    border-top: 1px solid rgb(13 24 56 / 0.25);
+  .years > div {
+    display: grid;
+    grid-template-columns: repeat(25, 1fr);
+    gap: clamp(2px, 0.35vw, 5px);
   }
-  .result dd {
+  .years i {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(90deg, var(--ink) var(--paid), #fff var(--paid));
+  }
+  .years p {
+    margin-top: 0.6rem;
+    line-height: 1.35;
+  }
+  .calc-out dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1.5rem;
+  }
+  .calc-out dl div {
+    border-top: 1px solid rgb(13 24 56 / 0.3);
+    padding-block: clamp(0.35rem, 1.1svh, 0.7rem);
+  }
+  .calc-out dt {
+    font-size: 0.92rem;
+  }
+  .calc-out dd {
+    font-size: 1.15rem;
     font-weight: 700;
+    letter-spacing: -0.02em;
   }
 
   /* Places */
@@ -582,57 +654,161 @@
     padding: 1.6rem 1.4rem;
   }
 
-  /* Process: six suns climbing to noon */
-  .process {
-    background: linear-gradient(#cfe8ff, #fff3d6);
-    padding-block: clamp(6rem, 12vw, 10rem);
+  /* Process: one house, from grid power at night to its own sunrise */
+  #process {
+    scroll-margin-top: -4.5rem;
   }
-  .process ol {
-    margin-top: 5rem;
+  .build {
+    position: relative;
+    height: 720vh;
+  }
+  .build-pin {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    background: linear-gradient(#0b1036, #2b3078 88%);
+    color: #fff;
+  }
+  .build-pin.is-day {
+    color: var(--ink);
+  }
+  .build-sun {
+    position: absolute;
+    left: 66%;
+    top: -4svh;
+    width: clamp(24rem, 52vw, 52rem);
+    aspect-ratio: 1;
+    opacity: 0;
+    transform: translate(-50%, 85svh);
+    background: radial-gradient(
+      closest-side,
+      #fff5d2 24%,
+      rgb(255 226 150 / 0.65) 25.5%,
+      rgb(255 226 150 / 0.28) 50%,
+      transparent
+    );
+  }
+  .build-copy {
+    position: absolute;
+    top: clamp(6rem, 15svh, 9.5rem);
+    left: max(1.25rem, calc((100% - 86rem) / 2));
+    width: min(31rem, 40vw);
+  }
+  .build-copy h2 {
+    font-size: clamp(2rem, min(4.1vw, 7.6svh), 4.6rem);
+    white-space: nowrap;
+  }
+  .build-copy ol {
+    position: relative;
+    margin-top: clamp(1.5rem, 6svh, 3.5rem);
+  }
+  .build-copy li {
+    position: absolute;
+    inset: 0 0 auto;
+    opacity: 0;
+    transform: translateY(1rem);
+    transition:
+      opacity 0.3s,
+      transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .build-copy li.is-on {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.1s;
+  }
+  .build-copy h3 {
+    font-size: clamp(1.5rem, 2.3vw, 2.3rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .build-copy li p {
+    margin-top: 0.7rem;
+    max-width: 30ch;
+    font-size: clamp(1.05rem, 1.35vw, 1.3rem);
+    line-height: 1.45;
+  }
+  .build-rail {
+    position: absolute;
+    bottom: clamp(1rem, 3svh, 2rem);
+    left: max(1.25rem, calc((100% - 86rem) / 2));
+    right: max(1.25rem, calc((100% - 86rem) / 2));
     display: grid;
     grid-template-columns: repeat(6, 1fr);
-    gap: 1.5rem;
+    gap: 0.6rem;
   }
-  .process ol > li > span {
-    position: relative;
+  .build-rail button {
+    min-height: 2.75rem;
+    text-align: left;
+    font-size: 0.98rem;
+    opacity: 0.88;
+    transition: opacity 0.2s;
+  }
+  .build-rail button:hover,
+  .build-rail button[aria-current] {
+    opacity: 1;
+  }
+  .build-rail span {
     display: block;
-    height: 13rem;
-    border-bottom: 2px solid var(--ink);
-    margin-right: -1.5rem;
-    margin-bottom: 1.5rem;
-  }
-  .process ol > li:last-child > span {
-    margin-right: 0;
-  }
-  .process ol > li > span::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: calc(var(--h) * 0.72);
-    width: 3.2rem;
-    height: 3.2rem;
-    margin-bottom: -1.6rem;
-    border-radius: 50%;
-    background: color-mix(in srgb, #ffc531 calc(var(--h) + 0%), #ff8f4f);
-  }
-  .process ol > li:first-child > span {
+    height: 4px;
+    margin-bottom: 0.6rem;
+    border-radius: 4px;
     overflow: hidden;
+    background: color-mix(in srgb, currentColor 28%, transparent);
   }
-  .process h3 {
-    font-size: 1.2rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
+  .build-rail i {
+    display: block;
+    height: 100%;
+    background: #ffc531;
+    transform: scaleX(0);
+    transform-origin: left;
   }
-  .process p {
-    margin-top: 0.5rem;
-    line-height: 1.5;
+  .is-day .build-rail i {
+    background: var(--ink);
+  }
+  .build-rail em {
+    font-style: normal;
+  }
+  .build.is-still {
+    height: auto;
+  }
+  .is-still .build-pin {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+    padding-bottom: 3rem;
+  }
+  .is-still .build-copy {
+    position: relative;
+    top: 0;
+    padding-top: 7rem;
+  }
+  .is-still .build-copy li {
+    position: static;
+    opacity: 1;
+    transform: none;
+    margin-bottom: 1.4rem;
   }
   .reasons {
-    margin-top: clamp(4rem, 8vw, 7rem);
+    background: linear-gradient(#ffe3b4, #fff);
+    padding-block: clamp(3.5rem, 7vw, 6rem);
+  }
+  .reasons > div {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 2rem;
+  }
+  .reasons h3 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+  .reasons p {
+    margin-top: 0.5rem;
+    line-height: 1.5;
   }
 
   /* FAQ */
@@ -722,54 +898,69 @@
 }
 
 @media (max-width: 1023px) {
-  .process ol {
-    grid-template-columns: 1fr;
-    gap: 0;
-    margin-top: 3rem;
-  }
-  .process ol > li {
-    position: relative;
-    padding: 0 0 2.25rem 4.25rem;
-  }
-  .process ol > li > span,
-  .process ol > li:first-child > span {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 2.5rem;
-    height: auto;
-    margin: 0;
-    border: 0;
-    overflow: visible;
-  }
-  .process ol > li > span::before {
-    bottom: auto;
-    top: 0;
-    width: 2.5rem;
-    height: 2.5rem;
-    margin: 0;
-  }
-  .process ol > li > span::after {
-    content: "";
-    position: absolute;
-    left: calc(1.25rem - 1px);
-    top: 2.5rem;
-    bottom: 0;
-    width: 2px;
-    background: var(--ink);
-  }
-  .process ol > li:last-child > span::after {
-    display: none;
-  }
-  .process ol h3 {
-    padding-top: 0.5rem;
-  }
-  .reasons {
+  .reasons > div {
     grid-template-columns: 1fr 1fr;
   }
 }
 @media (max-width: 820px) {
+  .calc {
+    padding: 5.5rem 0 2.5rem;
+  }
+  .calc h2 {
+    font-size: 8.6vw;
+  }
+  .calc h2 > span {
+    max-width: 11em;
+  }
+  .calc-grid {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .calc-in,
+  .calc-out {
+    gap: 1.1rem;
+  }
+  .bill {
+    font-size: 2.9rem;
+  }
+  .calc-big {
+    font-size: 13vw;
+  }
+  .roof {
+    flex: none;
+    height: 7.5rem;
+  }
+  .build-sun {
+    left: 60%;
+    top: 6svh;
+    width: 32rem;
+  }
+  .build-copy {
+    top: 5.5rem;
+    width: auto;
+    right: 1.25rem;
+  }
+  .build-copy h2 {
+    font-size: 9vw;
+  }
+  .build-copy ol {
+    position: fixed;
+    position: absolute;
+    top: calc(100svh - 5.5rem - 13.5rem);
+    left: 0;
+    right: 0;
+    margin: 0;
+  }
+  .is-still .build-copy ol {
+    position: static;
+    margin-top: 2rem;
+  }
+  .build-copy li p {
+    max-width: 34ch;
+  }
+  .build-rail em {
+    display: none;
+  }
   .beat-foot {
     flex-direction: column;
     align-items: stretch;
@@ -831,7 +1022,7 @@
   }
 }
 @media (max-width: 560px) {
-  .reasons {
+  .reasons > div {
     grid-template-columns: 1fr;
   }
 }

@@ -90,63 +90,6 @@ export function Solutions() {
   );
 }
 
-/* ---------------- Process ---------------- */
-const steps = [
-  ["Energy assessment", "Send us a recent bill. We read your units, load and tariff."],
-  ["Site survey", "An engineer checks roof strength, shade and direction."],
-  ["System design", "You see where every panel sits before anything is ordered."],
-  ["Proposal", "Cost, expected savings and payback, written down line by line."],
-  ["Installation", "Mounting, wiring and safety checks by a trained crew."],
-  ["Switch on", "We start the system and set up monitoring on your phone."],
-] as const;
-const reasons = [
-  [
-    "Engineers do the talking",
-    "You get advice from people who design systems, not a sales script.",
-  ],
-  [
-    "Sized from your bill",
-    "We work from your real units, so you don't pay for panels you won't use.",
-  ],
-  [
-    "Specs you can check",
-    "Every module and inverter is named in the proposal with its data sheet.",
-  ],
-  ["Help after handover", "Monitoring, service and warranty claims stay with us."],
-] as const;
-
-export function Process() {
-  return (
-    <section id="process" className="process">
-      <div className="shell">
-        <h2 className="wide text-[clamp(2.3rem,6vw,6.4rem)]">
-          <span>From your bill</span>
-          <span>to switched on</span>
-        </h2>
-        <ol>
-          {steps.map(([t, d], i) => (
-            <li key={t}>
-              <span aria-hidden style={{ "--h": `${(i / 5) * 100}%` } as React.CSSProperties} />
-              <h3>
-                {i + 1}. {t}
-              </h3>
-              <p>{d}</p>
-            </li>
-          ))}
-        </ol>
-        <div className="reasons">
-          {reasons.map(([t, d]) => (
-            <div key={t}>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /* ---------------- FAQ ---------------- */
 const faqs = [
   [

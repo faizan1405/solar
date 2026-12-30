@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Calculator } from "@/components/solar/Calculator";
 import { Day } from "@/components/solar/Day";
 import { Nav } from "@/components/solar/Nav";
-import { Contact, FAQ, Process, Solutions } from "@/components/solar/Sections";
+import { Process } from "@/components/solar/Process";
+import { Contact, FAQ, Solutions } from "@/components/solar/Sections";
 import { Stage } from "@/components/solar/Stage";
 
 export const Route = createFileRoute("/")({

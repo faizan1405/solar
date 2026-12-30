@@ -47,8 +47,8 @@ export function beat(p: number, [a, b]: readonly [number, number]) {
   return clamp01(Math.min((p - a) / f, (b - p) / f));
 }
 
-type RGB = [number, number, number];
-const hex = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as RGB;
+export type RGB = [number, number, number];
+export const hex = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as RGB;
 /* A day of sky: [moment, top, horizon] */
 const SKY: [number, RGB, RGB][] = [
   [0, hex("#6db3f8"), hex("#ffe3b4")],

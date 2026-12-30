@@ -30,22 +30,60 @@ function useTween(value: number, ms = 600) {
 
 /* The roof fills with the number of panels the bill calls for */
 function Roof({ panels }: { panels: number }) {
-  const each = Math.max(1, Math.ceil(panels / 60));
+  const each = Math.max(1, Math.ceil(panels / 48));
   const tiles = Math.max(1, Math.round(panels / each));
-  const cols = tiles <= 6 ? 3 : tiles <= 12 ? 4 : tiles <= 24 ? 6 : tiles <= 40 ? 8 : 10;
+  const cols =
+    tiles <= 4
+      ? tiles
+      : tiles <= 12
+        ? Math.ceil(tiles / 2)
+        : tiles <= 30
+          ? Math.ceil(tiles / 3)
+          : 12;
   return (
-    <figure>
-      <div className="roof" role="img" aria-label={`Roof with ${panels} solar panels`}>
-        <div className="roof-grid" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
-          {Array.from({ length: tiles }, (_, i) => (
-            <i key={i} style={{ animationDelay: `${Math.min(i, 40) * 12}ms` }} />
-          ))}
-        </div>
+    <figure className="roof">
+      <div
+        role="img"
+        aria-label={`Roof with ${panels} solar panels`}
+        style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
+      >
+        {Array.from({ length: tiles }, (_, i) => (
+          <i key={i} style={{ animationDelay: `${Math.min(i, 40) * 10}ms` }} />
+        ))}
       </div>
-      <figcaption className="mt-3 text-sm">
-        {each > 1 ? `Each tile stands for ${each} panels.` : "Each tile is one 540 W panel."}
+      <figcaption>
+        {panels.toLocaleString("en-IN")} {panels === 1 ? "panel" : "panels"}
+        {each > 1 ? `, each tile is ${each}` : " on your roof"}
       </figcaption>
     </figure>
+  );
+}
+
+/* 25 years, one sun each. Dark ones pay for the system, white ones are profit. */
+function Years({ payback }: { payback: number }) {
+  return (
+    <div className="years">
+      <div role="img" aria-label={`Paid back in ${payback.toFixed(1)} of 25 years`}>
+        {Array.from({ length: 25 }, (_, i) => (
+          <i
+            key={i}
+            style={
+              { "--paid": `${Math.min(1, Math.max(0, payback - i)) * 100}%` } as React.CSSProperties
+            }
+          />
+        ))}
+      </div>
+      <p>
+        {payback ? (
+          <>
+            <strong>Paid back in {payback.toFixed(1)} years.</strong> The rest of its 25-year life
+            is yours.
+          </>
+        ) : (
+          "Enter your bill to see the payback."
+        )}
+      </p>
+    </div>
   );
 }
 
@@ -64,16 +102,15 @@ export function Calculator() {
   };
 
   return (
-    <section id="calculator" className="bg-white py-24 md:py-36">
+    <section id="calculator" className="calc">
       <div className="shell">
-        <h2 className="wide text-[clamp(2.3rem,6vw,6.4rem)]">
-          <span>What does your</span>
-          <span>bill turn into?</span>
+        <h2 className="wide">
+          <span>What does your bill turn into?</span>
         </h2>
-        <div className="mt-14 grid gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
-          <div className="space-y-9">
+        <div className="calc-grid">
+          <div className="calc-in">
             <fieldset>
-              <legend className="mb-3 font-semibold">Where will it go?</legend>
+              <legend className="sr-only">Property type</legend>
               <div className="segmented">
                 {TYPES.map((t) => (
                   <button key={t} type="button" aria-pressed={type === t} onClick={() => pick(t)}>
@@ -86,7 +123,7 @@ export function Calculator() {
               <label htmlFor="bill" className="font-semibold">
                 Your monthly electricity bill
               </label>
-              <div className="mt-1 flex items-baseline text-[clamp(3rem,6.5vw,5rem)] font-semibold tracking-[-.04em]">
+              <div className="bill">
                 <span>₹</span>
                 <input
                   id="bill"
@@ -95,7 +132,6 @@ export function Calculator() {
                   onChange={(e) =>
                     setBill(Math.min(5000000, Number(e.target.value.replace(/\D/g, "")) || 0))
                   }
-                  className="bill-input"
                 />
               </div>
               <input
@@ -115,7 +151,7 @@ export function Calculator() {
                 }
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-3">
               <label className="field">
                 <span>Roof area, sq ft</span>
                 <input
@@ -138,32 +174,29 @@ export function Calculator() {
             <Roof panels={r.panels} />
           </div>
 
-          <div className="result">
-            <p className="text-lg font-medium">You could save every year</p>
-            <p className="wide mt-2 text-[clamp(2.9rem,7.2vw,6.8rem)]">
-              <span>{savings >= 1e7 ? inrShort(savings) : inr(savings)}</span>
-            </p>
+          <div className="calc-out">
+            <div>
+              <p className="font-semibold">You could save every year</p>
+              <p className="wide calc-big">
+                <span>{savings >= 1e7 ? inrShort(savings) : inr(savings)}</span>
+              </p>
+            </div>
+            <Years payback={r.payback} />
             <dl>
               <div>
-                <dt>Bill you pay now</dt>
-                <dd>{inr(r.annualCost)} a year</dd>
+                <dt>You pay now</dt>
+                <dd>{inrShort(r.annualCost)} a year</dd>
               </div>
               <div>
                 <dt>System size</dt>
-                <dd>
-                  {r.kw.toLocaleString("en-IN")} kW, {r.panels.toLocaleString("en-IN")} panels
-                </dd>
+                <dd>{r.kw.toLocaleString("en-IN")} kW</dd>
               </div>
               <div>
                 <dt>Approximate cost</dt>
-                <dd>{inr(r.cost)}</dd>
+                <dd>{inrShort(r.cost)}</dd>
               </div>
               <div>
-                <dt>Pays for itself in</dt>
-                <dd>{r.payback ? `${r.payback.toFixed(1)} years` : "Enter your bill"}</dd>
-              </div>
-              <div>
-                <dt>Saved over 25 years</dt>
+                <dt>Saved in 25 years</dt>
                 <dd>{inrShort(life)}</dd>
               </div>
             </dl>
@@ -171,13 +204,12 @@ export function Calculator() {
               href={whatsapp(message)}
               target="_blank"
               rel="noreferrer"
-              className="btn btn-ink mt-8 w-full"
+              className="btn btn-ink w-full"
             >
               Send this estimate on WhatsApp
             </a>
-            <p className="mt-5 text-sm leading-relaxed">
-              Approximate figures, before any subsidy. Your tariff, roof, shade and city change the
-              result, so we confirm it with a site visit.
+            <p className="text-sm leading-snug">
+              Approximate, before any subsidy. We confirm it with a site visit.
             </p>
           </div>
         </div>
