@@ -98,6 +98,9 @@ export function Stage() {
       if (layersOn > 0) {
         const small = innerWidth <= 820;
         const at = Math.min(5, Math.floor(((p - 0.315) / 0.17) * 6));
+        // read every position first, then write, so the browser lays out once
+        const top = box.getBoundingClientRect().top;
+        const rects = labels.current.map((li) => li?.getBoundingClientRect());
         labels.current.forEach((li, i) => {
           if (!li) return;
           const o = small
@@ -110,9 +113,9 @@ export function Stage() {
           const line = lines.current[i];
           const dot = dots.current[i];
           if (!a || !line || !dot) return;
-          const b = li.getBoundingClientRect();
+          const b = rects[i]!;
           const x2 = small ? innerWidth / 2 : b.left - 14;
-          const y2 = small ? b.top - 10 : b.top - box.getBoundingClientRect().top + 13;
+          const y2 = small ? b.top - 10 : b.top - top + 13;
           line.setAttribute("x1", String(a.x));
           line.setAttribute("y1", String(a.y));
           line.setAttribute("x2", String(a.x + (x2 - a.x) * o));
@@ -268,7 +271,7 @@ export function Stage() {
             className="beat beat-layers"
             style={{ opacity: 0, visibility: "hidden" }}
           >
-            <h2 className="wide text-[clamp(2.1rem,4.4vw,4.8rem)]">
+            <h2 className="wide text-[clamp(2.1rem,3.9vw,4.8rem)]">
               <span>Six layers,</span>
               <span>built for</span>
               <span>25 summers</span>

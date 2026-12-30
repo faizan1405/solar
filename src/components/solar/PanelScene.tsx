@@ -152,7 +152,7 @@ function sample(rows: (number | number[])[][], p: number): number[] {
 
 /* The reflections come from a small sky that follows the time of day */
 function useSkyReflections(state: StageState) {
-  const { gl, scene } = useThree();
+  const { gl, scene, camera } = useThree();
   const maps = useRef<THREE.WebGLRenderTarget[]>([]);
   useEffect(() => {
     const pm = new THREE.PMREMGenerator(gl);
@@ -192,12 +192,15 @@ function useSkyReflections(state: StageState) {
       maps.current[i] = pm.fromScene(s, 0.02);
     }
     pm.dispose();
+    // compile every scene's shaders now, so none of them stall the scroll later
+    scene.environment = maps.current[0]!.texture;
+    gl.compile(scene, camera);
     const made = maps.current;
     return () => {
       made.forEach((m) => m.dispose());
       scene.environment = null;
     };
-  }, [gl, scene]);
+  }, [gl, scene, camera]);
   useFrame(() => {
     const m = maps.current[Math.round(state.p * 10)];
     if (m && scene.environment !== m.texture) scene.environment = m.texture;
@@ -264,7 +267,8 @@ function Module({ state, mobile }: { state: StageState; mobile: boolean }) {
     const pose = sample(mobile ? MOBILE : DESKTOP, p);
     const calm = 1 - f;
     // laptops narrower than 16:10 get a slightly smaller panel
-    const fit = mobile ? 1 : lerp(Math.min(1, size.width / size.height / 1.6), 1, f);
+    const snug = Math.min(1, size.width / size.height / 1.6);
+    const fit = mobile ? 1 : lerp(snug * lerp(1, snug, e), 1, f);
     g.position.set(pose[1]! * fit, pose[2]! + Math.sin(time * 0.9) * 0.035 * calm, pose[3]!);
     g.rotation.set(
       pose[4]! + state.my * 0.07 * calm,
@@ -525,13 +529,7 @@ function Field({ state }: { state: StageState }) {
       for (let r = 0; r < ROWS; r++)
         for (let c = 0; c < COLS; c++) drawCell(g, 14 + c * 83, 13 + r * 83, 80);
     });
-    const top = new THREE.MeshPhysicalMaterial({
-      map: tex,
-      metalness: 0.45,
-      roughness: 0.28,
-      clearcoat: 1,
-      clearcoatRoughness: 0.05,
-    });
+    const top = new THREE.MeshStandardMaterial({ map: tex, metalness: 0.5, roughness: 0.16 });
     const side = new THREE.MeshStandardMaterial({
       color: "#d9dee6",
       metalness: 0.95,
@@ -600,8 +598,26 @@ function Field({ state }: { state: StageState }) {
   );
 }
 
+/* Slower devices get fewer pixels instead of fewer frames */
+function useSteadyFrames() {
+  const { gl, setDpr } = useThree();
+  const run = useRef({ n: 0, sum: 0 });
+  useFrame((_, dt) => {
+    const r = run.current;
+    if (dt > 0.2) return;
+    r.n++;
+    r.sum += dt;
+    if (r.n < 45) return;
+    const mean = r.sum / r.n;
+    r.n = r.sum = 0;
+    const now = gl.getPixelRatio();
+    if (mean > 0.024 && now > 0.75) setDpr(Math.max(0.75, now * 0.8));
+  });
+}
+
 function Rig({ state, mobile }: { state: StageState; mobile: boolean }) {
   useSkyReflections(state);
+  useSteadyFrames();
   const key = useRef<THREE.DirectionalLight>(null);
   useFrame(({ camera }) => {
     const c = sample(mobile ? CAM_MOBILE : CAM, state.p);
